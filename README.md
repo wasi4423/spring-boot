@@ -1,5 +1,3 @@
-# spring-boot
-GitHub Repo: https://github.com/<your-username>/<your-repo>
 
 # Spring Boot Cognitive Skills Assessment
 
@@ -472,3 +470,4 @@ return ResponseEntity.noContent().build();
 }
 
 ```
+GitHub Repo: https://github.com/wasi4423/spring-boot.git
