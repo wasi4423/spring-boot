@@ -1,25 +1,21 @@
 
-# Spring Boot Cognitive Skills Assessment
+Spring Boot Cognitive Skills Assessment
 
-**Submitted by:** Isratul Bari Wasi
+Submitted by: Isratul Bari Wasi
 
-**Supervised by:** Dr. Ziaur Rahman
+Supervised by: Dr. Ziaur Rahman
 
----
+Q1. Framework Basics (Main Class)
 
-## Q1. Framework Basics (Main Class)
+Errors
 
-**Errors**
+1. The annotation @SpringBootApplication is missing. This means Spring will not scan components, will not auto-configure and will not set up the application context.
 
-1. The `@SpringBootApplication` annotation is not there. So there is no component scan, no auto-config and no context setup.
+2. The import org.springframework.boot.SpringApplication; is missing, along with the annotation import.
 
-2. The import `org.springframework.boot.SpringApplication;` is missing. The annotation import is missing too.
+3. The call SpringApplication.run(DemoApplication.class) should also pass the args array.
 
-3. `Run(DemoApplication.class)` should also pass `args`.
-
-**Fix**
-
-```java
+Fix
 
 package com.example.demo;
 
@@ -36,24 +32,17 @@ public static void main(String[] args) {
 SpringApplication.run(DemoApplication.class, args);
 
 }
-
 }
 
-```
+Q2. Annotation: Stereotypes
 
----
+Errors
 
-## Q2. Annotation: Stereotypes
+- The annotation @Repository is placed on OrderService, which's a service class. It should be @Service instead.
 
-**Errors**
+- OrderRepository has no stereotype annotation, so it is not registered as a Spring bean. When @Autowired is used, Spring throws UnsatisfiedDependencyException or NoSuchBeanDefinitionException.
 
-- `@Repository` sits on `OrderService`, which is a service. It should be `@Service`.
-
-- `OrderRepository` has no stereotype all. So it is not a Spring bean. `@Autowired` will fail with `UnsatisfiedDependencyException` or `NoSuchBeanDefinitionException`.
-
-**Fix**
-
-```java
+Fix
 
 @Service
 
@@ -64,36 +53,24 @@ final OrderRepository orderRepository;
 public OrderService(OrderRepository orderRepository) {
 
 this.orderRepository = orderRepository;
-
 }
-
 public List<Order> findAll() {
 
 return orderRepository.findAll();
-
-}
-
-}
+} }
 
 @Repository
 
 public class OrderRepository {
-
 public List<Order> findAll() { return new ArrayList<>(); }
 
 }
 
-```
+Q3. Dependency Injection
 
----
+Error: A NullPointerException occurs at gateway.init(). Spring creates the object by calling the constructor field injection happens after construction, so gateway remains null.
 
-## Q3. Dependency Injection
-
-**Error:** A `NullPointerException` shows up at `gateway.init()`. Spring builds the object by calling the constructor. Field injection only happens after that. So `gateway` is still `null` at that point.
-
-**Fix 1: Constructor injection**
-
-```java
+Fix 1: Constructor injection
 
 @Service
 
@@ -106,16 +83,13 @@ public PaymentService(PaymentGateway gateway) {
 this.gateway = gateway;
 
 gateway.init();
-
+}
 }
 
-}
 
-```
 
-**Fix 2: Lifecycle callback**
 
-```java
+Fix 2: Lifecycle callback
 
 @Service
 
@@ -123,7 +97,7 @@ public class PaymentService {
 
 @Autowired
 
-private PaymentGateway gateway;
+PaymentGateway gateway;
 
 @PostConstruct
 
@@ -135,35 +109,26 @@ gateway.init();
 
 }
 
-```
+Q4. DI: Ambiguity
 
----
+Exception: NoUniqueBeanDefinitionException (wrapped in UnsatisfiedDependencyException). Two beans (emailNotifier, smsNotifier) match the type Notifier, so Spring cannot decide.
 
-## Q4. DI: Ambiguity
-
-**Exception:** `NoUniqueBeanDefinitionException` gets wrapped in `UnsatisfiedDependencyException`. Two beans (`emailNotifier`, `smsNotifier`) match the type `Notifier`, so Spring cannot pick one.
-
-**Fix 1: `**
-
-```java
+Fix 1: @Primary
 
 @Component
 
 @Primary
 
-public class EmailNotifier implements Notifier {... }
+public class EmailNotifier implements Notifier { /* implementation */ }
 
-```
 
-**Fix 2: `@Qualifier`**
-
-```java
+Fix 2: 
 
 @Service
 
 public class AlertService {
 
-private final Notifier notifier;
+final Notifier notifier;
 
 public AlertService(@Qualifier("emailNotifier") Notifier notifier) {
 
@@ -173,21 +138,15 @@ this.notifier = notifier;
 
 }
 
-```
+Q5. IoC: Bean Configuration
 
----
+Violation: The code new AppConfig().dataSource() creates the object manually, bypassing the IoC container.
 
-## Q5. IoC: Bean Configuration
+- A new, unmanaged HikariDataSource ( connection pool) is created on every run() call, leading to multiple instances and a resource leak.
 
-**Violation:** ` AppConfig().dataSource()` builds the object by hand. That skips the IoC container.
+- This approach bypasses the CGLIB proxy of @Configuration, the singleton scope, the lifecycle (init/destroy) and post-processing.
 
-- Every `run()` call makes a unmanaged `HikariDataSource`, so a fresh connection pool. You get instances and a resource leak.
-
-- It also skips the CGLIB proxy of `@Configuration`, the singleton scope, the lifecycle (init/destroy) and post-processing.
-
-**Fix:** Let the container hand you the bean.
-
-```java
+Fix: Let the container inject the bean.
 
 @Service
 
@@ -203,33 +162,25 @@ this.ds = ds;
 
 public void run() {
 
-// use ds
-
 }
 
 }
 
-```
+Q6. JPA: Entity Mapping
 
----
+Errors
 
-## Q6. JPA: Entity Mapping
+1. No @Id on id, which causes AnnotationException: No identifier specified for entity.
 
-**Errors**
+2. Missing semicolon after String email.
 
-1. There is no `@Id` on `id`. This gives `AnnotationException: No identifier specified for entity`.
+3. No @GeneratedValue for the auto-generated key.
 
-2. A semicolon is missing after ` String email`.
+4. No getters/setters, which are needed for access and serialization.
 
-3. There is no `@GeneratedValue` for the auto key.
+5. Missing imports (jakarta.persistence.*).
 
-4. Getters and setters are missing. You need them for access and serialization.
-
-5. Imports are missing (`jakarta.persistence.*`).
-
-**Fix**
-
-```java
+Fix
 
 import jakarta.persistence.*;
 
@@ -265,27 +216,25 @@ public void setEmail(String email) { this.email = email; }
 
 }
 
-```
 
----
 
-## Q7. JPA: Repository
 
-**Errors**
 
-1. `Class... Extends` must be an `interface` instead. Spring Data writes the implementation for you.
+Q7. JPA: Repository
 
-2. `JpaRepository<Student>` is missing the ID type. It should be `JpaRepository<Student, Long>`.
+Errors
 
-3. `FindByNameAndAge(String name)` needs two parameters, one for each property.
+1. The class... Extends should be an interface, because Spring Data generates the implementation automatically.
 
-4. `Student` has no `age` field. So the derived query fails with `PropertyReferenceException`. Add `age`.
+2. JpaRepository<Student> is missing the ID type; it should be JpaRepository<Student, Long>.
 
-5. `@Repository` is not needed on a Spring Data interface.
+3. FindByNameAndAge(String name) needs two parameters (one for each property).
 
-**Fix**
+4. I think Student does not have an age field → derived query fails with PropertyReferenceException; add age.
 
-```java
+5. I think @Repository annotation is unnecessary on a Spring Data interface.
+
+Fix
 
 // add to Student: Integer age; + getter/setter
 
@@ -295,21 +244,15 @@ List<Student> findByNameAndAge(String name, Integer age);
 
 }
 
-```
+Q8. JDBC
 
----
+Problems
 
-## Q8. JDBC
+1. I think SQL injection occurs when we concatenate user input into a query, e.g., city = "' OR '1'='1".
 
-**Problems**
+2. I think Resource leak happens because Connection, Statement and ResultSet are never closed.
 
-1. **SQL injection** happens because user input is glued into the query string (`city = "' OR '1'='1"`).
-
-2. **Resource leak** happens because `Connection`, `Statement` and `ResultSet` are never closed.
-
-**Fix 1: PreparedStatement + try-with-resources**
-
-```java
+Fix 1: PreparedStatement + try-with-resources
 
 List<String> getNames(String city) throws SQLException {
 
@@ -339,11 +282,7 @@ return names;
 
 }
 
-```
-
-**Fix 2: JdbcTemplate**
-
-```java
+Fix 2: JdbcTemplate
 
 List<String> getNames(String city) {
 
@@ -353,25 +292,19 @@ return jdbcTemplate.queryForList(
 
 }
 
-```
+Q9. REST API: Controller
 
----
+Errors
 
-## Q9. REST API: Controller
+1. I think @Controller is used of @RestController; return values are treated as view names, not written to the response body, causing template resolution error or 404 instead of JSON.
 
-**Errors**
+2. I think getUser(Long id) lacks @PathVariable, so id is bound as a request parameter of from /{id}; the id will be null.
 
-1. `@Controller` is used where `@RestController` belongs. With `@Controller`, return values are read as view names, not sent as the response body. That leads to a template resolution error or a 404 of JSON.
+3. I think create(User user) lacks @RequestBody, so JSON body is not deserialized; user is bound from form or query parameters, resulting in fields.
 
-2. `GetUser(Long id)` has no `@PathVariable`. So `id` is bound as a request param, not from `/{id}` and it stays `null`.
+4. Practice: POST should return 201 Created.
 
-3. `Create(User user)` has no `@RequestBody`. So the JSON body is not read. `User` gets bound from form or query params, which means fields.
-
-4. Practice: POST should send `201 Created`.
-
-**Fix**
-
-```java
+Fix
 
 @RestController
 
@@ -407,23 +340,17 @@ return userService.save(user);
 
 }
 
-```
+Q10. REST API: HTTP Semantics and Error Handling
 
----
+Problems
 
-## Q10. REST API: HTTP Semantics and Error Handling
+1. I think Optional handling is wrong: findById(id).get() throws NoSuchElementException, leading to 500 error when not found. Should return 404.
 
-**Problems**
+2. I think HTTP method/URI convention is wrong: POST /delete/{id} includes a verb in the URI. Uses the wrong method. Use DELETE /api/products/{id}.
 
-1. **Optional handling** is wrong. `FindById(id).get()` throws `NoSuchElementException`, which gives a `500` when nothing is found. It should give a `404`.
+3. I think status codes/response are wrong: returns deleted" with HTTP 200. Should return 204 No Content or 404 if resource does not exist.
 
-2. **HTTP method and URI convention** is off. `POST /delete/{id}` puts a verb in the URI. Uses the wrong method. Use `DELETE /api/products/{id}`.
-
-3. **Status codes and response** are weak. It sends plain `"deleted"` with `200`. It should send `204 No Content` and `404` if the resource is not there.
-
-**Fix**
-
-```java
+Fix
 
 @RestController
 
@@ -453,7 +380,7 @@ return repo.findById(id)
 
 @DeleteMapping("/{id}")
 
-public ResponseEntity<Void> delete(@PathVariable Long id) {
+ResponseEntity<Void> delete(@PathVariable Long id) {
 
 if (!repo.existsById(id)) {
 
@@ -463,11 +390,5 @@ return ResponseEntity.notFound().build();
 
 repo.deleteById(id);
 
-return ResponseEntity.noContent().build();
-
+return ResponseEntity.noContent().build(); }
 }
-
-}
-
-```
-GitHub Repo: https://github.com/wasi4423/spring-boot.git
