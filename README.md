@@ -1,11 +1,11 @@
 
-Spring Boot Cognitive Skills Assessment
+# Spring Boot Cognitive Skills Assessment
 
-Submitted by: Isratul Bari Wasi
+# Submitted by: Isratul Bari Wasi
 
-Supervised by: Dr. Ziaur Rahman
+# Supervised by: Dr. Ziaur Rahman
 
-Q1. Framework Basics (Main Class)
+# Q1. Framework Basics (Main Class)
 
 Errors
 
@@ -34,7 +34,7 @@ SpringApplication.run(DemoApplication.class, args);
 }
 }
 
-Q2. Annotation: Stereotypes
+# Q2. Annotation: Stereotypes
 
 Errors
 
@@ -66,7 +66,7 @@ public List<Order> findAll() { return new ArrayList<>(); }
 
 }
 
-Q3. Dependency Injection
+# Q3. Dependency Injection
 
 Error: A NullPointerException occurs at gateway.init(). Spring creates the object by calling the constructor field injection happens after construction, so gateway remains null.
 
@@ -109,7 +109,7 @@ gateway.init();
 
 }
 
-Q4. DI: Ambiguity
+# Q4. DI: Ambiguity
 
 Exception: NoUniqueBeanDefinitionException (wrapped in UnsatisfiedDependencyException). Two beans (emailNotifier, smsNotifier) match the type Notifier, so Spring cannot decide.
 
@@ -138,7 +138,7 @@ this.notifier = notifier;
 
 }
 
-Q5. IoC: Bean Configuration
+# Q5. IoC: Bean Configuration
 
 Violation: The code new AppConfig().dataSource() creates the object manually, bypassing the IoC container.
 
@@ -166,7 +166,7 @@ public void run() {
 
 }
 
-Q6. JPA: Entity Mapping
+# Q6. JPA: Entity Mapping
 
 Errors
 
@@ -220,7 +220,7 @@ public void setEmail(String email) { this.email = email; }
 
 
 
-Q7. JPA: Repository
+# Q7. JPA: Repository
 
 Errors
 
@@ -236,7 +236,6 @@ Errors
 
 Fix
 
-// add to Student: Integer age; + getter/setter
 
 public interface StudentRepository extends JpaRepository<Student, Long> {
 
@@ -244,7 +243,7 @@ List<Student> findByNameAndAge(String name, Integer age);
 
 }
 
-Q8. JDBC
+# Q8. JDBC
 
 Problems
 
@@ -292,7 +291,7 @@ return jdbcTemplate.queryForList(
 
 }
 
-Q9. REST API: Controller
+# Q9. REST API: Controller
 
 Errors
 
@@ -340,7 +339,7 @@ return userService.save(user);
 
 }
 
-Q10. REST API: HTTP Semantics and Error Handling
+# Q10. REST API: HTTP Semantics and Error Handling
 
 Problems
 
